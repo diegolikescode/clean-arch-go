@@ -1,0 +1,6 @@
+name,description,price,rating,image_url,specifications
+Wireless Mouse,Ergonomic wireless mouse with USB receiver,29.99,4.5,https://example.com/mouse.jpg,"dpi:1600;connection:wireless;battery:AA;"
+Mechanical Keyboard,RGB mechanical keyboard with blue switches,89.90,4.7,https://example.com/keyboard.jpg,"switch:blue;layout:US;backlight:RGB;"
+27-inch Monitor,4K UHD monitor with HDR support,349.99,4.6,https://example.com/monitor.jpg,"resolution:3840x2160;panel:IPS;refresh_rate:60Hz;"
+USB-C Hub,7-in-1 USB-C hub with HDMI and Ethernet,49.99,4.3,https://example.com/hub.jpg,"ports:7;hdmi:4k;ethernet:1Gbps;"
+Noise Cancelling Headphones,Over-ear noise cancelling headphones,199.99,4.8,https://example.com/headphones.jpg,"type:over-ear;noise_canceling:active;battery:30h;"

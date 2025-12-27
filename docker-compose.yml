@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    container_name: ilove-meli
+    ports:
+      - "8080:8080"
+    environment:
+      DB_PATH: /data/app.db
+    volumes:
+      - ./data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1g
