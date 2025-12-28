@@ -3,7 +3,7 @@ package database
 import (
 	"database/sql"
 	"encoding/csv"
-	"fmt"
+	"io"
 	"os"
 )
 
@@ -25,7 +25,7 @@ func loadCSVData(db *sql.DB, path string) error {
 	defer file.Close()
 
 	reader := csv.NewReader(file)
-	records, err := reader.ReadAll() // TODO: switch to read single record
+	_, err = reader.Read() // NOTE: skips the header
 	if err != nil {
 		return err
 	}
@@ -37,25 +37,100 @@ func loadCSVData(db *sql.DB, path string) error {
 
 	stmt, err := tx.Prepare(`
 		INSERT INTO items (name, description, price, rating, image_url, specifications)
-		VALUES (?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?)
 	`)
 	if err != nil {
 		return err
 	}
 	defer stmt.Close()
 
-	for _, row := range records[:1] {
-		fmt.Println("my row", row)
-		// if i == 0 {
-		// 	continue // skip header
-		// }
+	for {
+		row, err := reader.Read()
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			return err
+		}
 
-		_, err := stmt.Exec(
+		_, err = stmt.Exec(
 			row[0],
 			row[1],
 			row[2],
 			row[3],
 			row[4],
+			row[5],
+		)
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
+
+	// for _, row := range records[1:] {
+	// 	_, err := stmt.Exec(
+	// 		row[0],
+	// 		row[1],
+	// 		row[2],
+	// 		row[3],
+	// 		row[4],
+	// 		row[5],
+	// 	)
+	// 	if err != nil {
+	// 		tx.Rollback()
+	// 		return err
+	// 	}
+	// }
+
+	return tx.Commit()
+}
+
+func loadCSVData2(db *sql.DB, path string) error {
+	file, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	reader := csv.NewReader(file)
+
+	// Read and skip the header row
+	_, err = reader.Read()
+	if err != nil {
+		return err
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+
+	stmt, err := tx.Prepare(`
+		INSERT INTO items (name, description, price, rating, image_url, specifications)
+		VALUES (?, ?, ?, ?, ?, ?)
+	`)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	for {
+		row, err := reader.Read()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
+
+		_, err = stmt.Exec(
+			row[0],
+			row[1],
+			row[2],
+			row[3],
+			row[4],
+			row[5],
 		)
 		if err != nil {
 			tx.Rollback()

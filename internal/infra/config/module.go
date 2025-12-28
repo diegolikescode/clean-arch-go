@@ -1,5 +1,9 @@
 package config
 
-import "go.uber.org/fx"
+import (
+	"project/pkg"
 
-var Module = fx.Provide(NewConfig)
+	"go.uber.org/fx"
+)
+
+var Module = fx.Provide(NewConfig, pkg.NewLogger)
