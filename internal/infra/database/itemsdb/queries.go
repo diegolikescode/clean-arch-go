@@ -13,7 +13,8 @@ import (
 // image_url TEXT,
 // specifications TEXT
 const (
-	SELECT_QUERY = `SELECT * FROM items
+	SelectQuery = `SELECT id, name, description, price, rating, image_url, specifications
+		FROM items
 		WHERE id >= (
 			SELECT ABS(RANDOM()) % (SELECT MAX(id) FROM items)
 		)

@@ -5,12 +5,12 @@ import (
 	"strings"
 
 	"project/internal/domain/items"
-
-	"github.com/gofiber/fiber/v3/log"
+	"project/pkg"
 )
 
 type ItemRepository struct {
-	db *sql.DB
+	db  *sql.DB
+	log *pkg.Logger
 }
 
 func (r *ItemRepository) mapSpecs(strSpecs string) map[string]string {
@@ -19,20 +19,25 @@ func (r *ItemRepository) mapSpecs(strSpecs string) map[string]string {
 	specsMap := make(map[string]string)
 	for _, spec := range specs {
 		curr := strings.Split(spec, ":")
+		if len(curr) != 2 {
+			r.log.Warn("specs with bad format", "spec", spec)
+			continue
+		}
 		specsMap[curr[0]] = curr[1]
 	}
 	return specsMap
 }
 
 func (r *ItemRepository) mapResults(rows *sql.Rows) ([]items.Item, error) {
+	r.log.Info("mapping results")
 	result := []items.Item{}
 	for rows.Next() {
 		var i items.Item
 		var strSpecs string
 
-		err := rows.Scan(i.ID, &i.Name, &i.Description, &i.Price, &i.Rating, &i.ImgURL, &strSpecs)
+		err := rows.Scan(&i.ID, &i.Name, &i.Description, &i.Price, &i.Rating, &i.ImgURL, &strSpecs)
 		if err != nil {
-			log.Errorf("error scanning row: %v", err)
+			r.log.Error("error scanning row", "err", err)
 			return nil, err
 		}
 		i.Specifications = r.mapSpecs(strSpecs)
@@ -42,20 +47,23 @@ func (r *ItemRepository) mapResults(rows *sql.Rows) ([]items.Item, error) {
 	return result, nil
 }
 
-// TODO: pagination
-func (r *ItemRepository) Find(page int) ([]items.Item, error) {
-	rows, err := r.db.Query(SELECT_QUERY)
+func (r *ItemRepository) Find() ([]items.Item, error) {
+	r.log.Error("start querying random list")
+	rows, err := r.db.Query(SelectQuery)
 	if err != nil {
-		log.Errorf("error querying the database: %v", err)
+		r.log.Error("error querying the database: %v", err)
 		return nil, err
 	}
 	defer rows.Close()
 
+	r.log.Info("rows queried successfully")
+
 	result, err := r.mapResults(rows)
 	if err != nil {
-		log.Errorf("error mapping results: %v", err)
+		r.log.Error("error mapping results: %v", err)
 		return nil, err
 	}
+	r.log.Info("results mapped successfully")
 
 	return result, nil
 }
@@ -64,6 +72,6 @@ func (r *ItemRepository) FindWithIDs(ids []string) ([]items.Item, error) {
 	return nil, nil
 }
 
-func NewItemRepository(db *sql.DB) *ItemRepository {
-	return &ItemRepository{db: db}
+func NewItemRepository(db *sql.DB, log *pkg.Logger) *ItemRepository {
+	return &ItemRepository{db: db, log: log}
 }
