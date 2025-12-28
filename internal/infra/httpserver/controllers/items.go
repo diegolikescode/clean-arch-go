@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 
@@ -23,22 +22,22 @@ func (ic *ItemsController) parseRequestedIDs(rawIDs string) ([]string, []string)
 	ids := []string{}
 	invalidIDs := []string{}
 
+	// NOTE: simply just bad values, the user still get the good ones
 	for _, id := range parts {
 		id = strings.TrimSpace(id)
 		if id == "" {
 			invalidIDs = append(invalidIDs, id)
-			continue // NOTE: we just ignore bad values, so the user gets the good ones
+			continue // NOTE: jumps bad values
 		}
 
 		n, err := strconv.Atoi(id)
-		if err != nil || n >= 0 {
+		if err != nil || n < 0 {
 			invalidIDs = append(invalidIDs, id)
-			fmt.Printf("invalid ID: %s\n", id)
 			continue
 		}
 
 		if _, exists := mp[id]; exists {
-			continue // NOTE: jump duplicates
+			continue // NOTE: jumps duplicates
 		}
 		mp[id] = struct{}{}
 		ids = append(ids, id)
@@ -51,29 +50,38 @@ func (ic *ItemsController) handleRandomList(c fiber.Ctx) error {
 	result, err := ic.findItems.Find()
 	if err != nil {
 		ic.log.Error("error while handling random list", "err", err)
-		apierr := apierror.NewAPIError(fiber.ErrInternalServerError.Code, apierror.ErrInternalServer)
-		c.JSON(apierr.Marshall())
+		apierr := apierror.NewAPIError(fiber.StatusInternalServerError, apierror.ErrInternalServer)
+		c.JSON(apierr)
 		c.Status(fiber.StatusInternalServerError)
-		ic.log.Error("error while trying to get the random list", "err", err)
+		return err
 	}
 
-	ic.log.Info("random list handled successfully, total items", "list_size=", len(result))
+	ic.log.Info("random list handled successfully, total items", "list_size", len(result))
 	c.JSON(result)
 	c.Status(fiber.StatusOK)
 	return err
 }
 
 func (ic *ItemsController) handleListingIDs(c fiber.Ctx, ids []string) error {
+	ic.log.Info("start handling query with ids")
 	result, err := ic.findItems.FindWithIDs(ids)
+	if err != nil {
+		ic.log.Error("error while handling query with ids", "err", err)
+		apierr := apierror.NewAPIError(fiber.StatusInternalServerError, apierror.ErrInternalServer)
+		c.JSON(apierr)
+		c.Status(fiber.StatusInternalServerError)
+		return err
+	}
 
+	ic.log.Info("random list handled successfully, total items", "list_size", len(result))
 	c.JSON(result)
 	c.Status(fiber.StatusOK)
 	return err
 }
 
 func (ic *ItemsController) Find(c fiber.Ctx) error {
-	ic.log.Info("request started")
 	ids := c.Query("ids")
+	ic.log.Info("request started", "ids", ids)
 	if ids == "" {
 		err := ic.handleRandomList(c)
 		return err
@@ -81,13 +89,16 @@ func (ic *ItemsController) Find(c fiber.Ctx) error {
 
 	parsedIds, invalidIDs := ic.parseRequestedIDs(ids)
 	if len(invalidIDs) > 0 {
-		fmt.Printf("%d of the IDs informed are invalid: %v\n", len(invalidIDs), invalidIDs)
+		ic.log.Warn("invalid IDs informed", "ids", invalidIDs)
 	}
-
 	if len(parsedIds) == 0 {
 		c.Status(fiber.StatusBadRequest)
-		c.JSON(fiber.Map{"message": apierror.ErrNoValidID})
+		apierr := apierror.NewAPIError(fiber.StatusBadRequest, fiber.ErrBadRequest.Message)
+		c.JSON(apierr)
+		return nil
+		// return errors.New("no valid ID was informed")
 	}
+
 	err := ic.handleListingIDs(c, parsedIds)
 	return err
 }

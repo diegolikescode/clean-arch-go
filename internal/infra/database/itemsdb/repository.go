@@ -51,16 +51,15 @@ func (r *ItemRepository) Find() ([]items.Item, error) {
 	r.log.Error("start querying random list")
 	rows, err := r.db.Query(SelectQuery)
 	if err != nil {
-		r.log.Error("error querying the database: %v", err)
+		r.log.Error("error querying the database", "err", err)
 		return nil, err
 	}
 	defer rows.Close()
-
 	r.log.Info("rows queried successfully")
 
 	result, err := r.mapResults(rows)
 	if err != nil {
-		r.log.Error("error mapping results: %v", err)
+		r.log.Error("error mapping results", "err", err)
 		return nil, err
 	}
 	r.log.Info("results mapped successfully")
@@ -69,7 +68,26 @@ func (r *ItemRepository) Find() ([]items.Item, error) {
 }
 
 func (r *ItemRepository) FindWithIDs(ids []string) ([]items.Item, error) {
-	return nil, nil
+	r.log.Error("start querying with IDs", "ids", ids)
+
+	query := buildFindByIDsQuery(ids)
+	r.log.Info("query built successfully", "query", query)
+	rows, err := r.db.Query(query)
+	if err != nil {
+		r.log.Error("error querying the database", "err", err)
+		return nil, err
+	}
+	defer rows.Close()
+	r.log.Info("rows queried successfully")
+
+	result, err := r.mapResults(rows)
+	if err != nil {
+		r.log.Error("error mapping results", "err", err)
+		return nil, err
+	}
+	r.log.Info("results mapped successfully")
+
+	return result, nil
 }
 
 func NewItemRepository(db *sql.DB, log *pkg.Logger) *ItemRepository {
