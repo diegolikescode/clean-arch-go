@@ -1,6 +1,6 @@
 package items
 
 type Repository interface {
-	Find(page int) ([]Item, error)
+	Find() ([]Item, error)
 	FindWithIDs(ids []string) ([]Item, error)
 }

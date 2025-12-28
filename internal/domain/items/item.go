@@ -9,11 +9,11 @@ type Item struct {
 	ImgURL         string            `json:"imgUrl"`
 	Description    string            `json:"description"`
 	Price          float32           `json:"price"`
-	Rating         int8              `json:"rating"`
+	Rating         float32           `json:"rating"`
 	Specifications map[string]string `json:"specifications"`
 }
 
-func NewItem(id, name, imgURL, description string, price float32, rating int8, specs map[string]string) *Item {
+func NewItem(id, name, imgURL, description string, price float32, rating float32, specs map[string]string) *Item {
 	return &Item{
 		ID:             id,
 		Name:           name,
