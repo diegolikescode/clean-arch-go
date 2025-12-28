@@ -1,6 +1,3 @@
-/*
-Package items is where all the item's business logic reside
-*/
 package items
 
 type Item struct {

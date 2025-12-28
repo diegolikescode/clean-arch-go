@@ -1,6 +1,3 @@
-/*
-Package database
-*/
 package database
 
 import (
@@ -33,7 +30,7 @@ func NewSQLiteConnection(cfg *config.Config, log *pkg.Logger) *sql.DB {
 
 		db, err = sql.Open("sqlite3", dbPath)
 		if err != nil {
-			log.Error("failed to open sqlite db: %v", err)
+			log.Error("failed to open sqlite db", "err", err)
 			panic(err)
 		}
 
