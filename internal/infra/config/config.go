@@ -23,12 +23,6 @@ type Config struct {
 		UseSonic bool
 		Prefork  bool
 	}
-
-	Profiling struct {
-		Enabled bool
-		CPU     string
-		Mem     string
-	}
 }
 
 func LoadENV() {
@@ -56,16 +50,6 @@ func NewConfig() *Config {
 			Prefork  bool
 		}{
 			Port: getEnvOrDie("SERVER_PORT"),
-		},
-
-		Profiling: struct {
-			Enabled bool
-			CPU     string
-			Mem     string
-		}{
-			Enabled: getEnvOrDie("ENABLE_PROFILING") == "1",
-			CPU:     getEnvOrDie("CPU_PROFILE"),
-			Mem:     getEnvOrDie("MEM_PROFILE"),
 		},
 	}
 }

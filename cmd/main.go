@@ -13,6 +13,7 @@ import (
 )
 
 func startApp() {
+	// NOTE: fx's setup
 	app := fx.New(
 		config.Module,
 		database.Module,

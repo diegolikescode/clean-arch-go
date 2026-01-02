@@ -44,6 +44,7 @@ func loadCSVData(db *sql.DB, path string) error {
 	}
 	defer stmt.Close()
 
+	// using Read() > ReadAll() ensure that we're not loading the whole CSV into memory
 	for {
 		row, err := reader.Read()
 		if err != nil {

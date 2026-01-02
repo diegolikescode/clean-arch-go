@@ -96,7 +96,6 @@ func (ic *ItemsController) Find(c fiber.Ctx) error {
 		apierr := apierror.NewAPIError(fiber.StatusBadRequest, fiber.ErrBadRequest.Message)
 		c.JSON(apierr)
 		return nil
-		// return errors.New("no valid ID was informed")
 	}
 
 	err := ic.handleListingIDs(c, parsedIds)

@@ -22,6 +22,7 @@ func fileExists(path string) bool {
 }
 
 func NewSQLiteConnection(cfg *config.Config, log *pkg.Logger) *sql.DB {
+	// NOTE: this sync.Once makes sure this function is called only once, even if this happens to run more than once.
 	once.Do(func() {
 		var err error
 		dbPath := cfg.Database.Name
@@ -37,6 +38,7 @@ func NewSQLiteConnection(cfg *config.Config, log *pkg.Logger) *sql.DB {
 		db.SetMaxOpenConns(1)
 		db.SetMaxIdleConns(1)
 
+		// NOTE: setup the seed.csv file if the database doesn't exist yet
 		if !dbExists {
 			log.Warn("database not found. Initializing schema and loading data from seed CSV", "seed_path", cfg.Database.SeedCSVPath)
 			if err := runSchema(db, cfg.Database.SchemaPath); err != nil {
